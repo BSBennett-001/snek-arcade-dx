@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#070b14" />
+  <title>Snek Arcade DX</title>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Arcade Cabinet Marquee Header -->
+    <header class="card header-card">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-badge" aria-hidden="true">S</div>
+          <div class="brand-meta">
+            <div class="brand-row">
+              <h1 class="brand-title">SNEK ARCADE DX</h1>
+              <span id="rankChip" class="rank-chip">LVL 1</span>
+            </div>
+            <div class="xp-row">
+              <div class="xp-track">
+                <div id="xpBar" class="xp-fill" style="width: 0%"></div>
+              </div>
+              <span id="rankTitle" class="rank-title">Rookie</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div class="coin-pill" title="Arcade Coins">
+            <span class="coin-dot">●</span>
+            <span id="coinWallet">0</span>
+          </div>
+          <button id="crtBtn" type="button" class="pill-btn">CRT</button>
+          <button id="sfxBtn" type="button" class="pill-btn">SFX</button>
+          <button id="hapticBtn" type="button" class="pill-btn">HAPTIC</button>
+        </div>
+      </div>
+
+      <nav class="tab-bar" aria-label="Arcade Navigation">
+        <button data-tab="play" type="button" class="tab-btn active">ARCADE</button>
+        <button data-tab="missions" type="button" class="tab-btn">
+          MISSIONS
+          <span id="missionDot" class="mission-dot hidden">!</span>
+        </button>
+        <button data-tab="shop" type="button" class="tab-btn">SKINS</button>
+        <button data-tab="ranks" type="button" class="tab-btn">SCORES</button>
+      </nav>
+    </header>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite">
+      <span id="toastText">Mission Complete!</span>
+      <span class="toast-star">★</span>
+    </div>
+
+    <!-- Main Scrollable/Flexible Content Area -->
+    <main class="main-area">
+      <!-- ==================== TAB 1: ARCADE PLAY ==================== -->
+      <section id="tab-play" class="play-section">
+        <div class="card score-strip">
+          <div class="score-cell">
+            <div class="score-label">1UP</div>
+            <div id="scoreVal" class="score-num">0000</div>
+          </div>
+          <div class="score-cell divider">
+            <div class="score-label">HI-SCORE</div>
+            <div id="hiScoreVal" class="score-num gold">0000</div>
+          </div>
+          <div class="score-cell divider">
+            <div class="score-label">STAGE</div>
+            <div id="stageVal" class="score-num cyan">1</div>
+          </div>
+          <div class="score-cell divider">
+            <div class="score-label">COMBO</div>
+            <div id="comboVal" class="score-num magenta">1x</div>
+          </div>
+        </div>
+
+        <div class="card meters-strip">
+          <div class="meter-box">
+            <div class="meter-head">
+              <span id="feverLabel" class="magenta-text">FEVER GAUGE</span>
+              <span id="feverPct" class="mono muted">0%</span>
+            </div>
+            <div class="meter-track">
+              <div id="feverBar" class="meter-fill fever-fill" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="meter-box">
+            <div class="meter-head">
+              <span class="cyan-text">STAGE GOAL</span>
+              <span id="stageGoalText" class="mono muted">0 / 7</span>
+            </div>
+            <div class="meter-track">
+              <div id="stageBar" class="meter-fill stage-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CRT Monitor -->
+        <div class="crt-bezel">
+          <div class="crt-screen">
+            <canvas id="gameCanvas"></canvas>
+            <div id="crtOverlay" class="crt-scanlines crt-vignette"></div>
+            <div id="buffPills" class="buff-pills"></div>
+
+            <!-- Start / Pause / Stage Clear / Game Over Overlay -->
+            <div id="overlay" class="overlay">
+              <div id="ovTag" class="ov-tag">INSERT COIN • FREE PLAY</div>
+              <h2 id="ovTitle" class="ov-title">SNEK ARCADE DX</h2>
+              <p id="ovSub" class="ov-sub">
+                Clear multi-stage arenas, warp through portals, hold DASH for +50% points, and unleash wall-smashing FEVER MODE!
+              </p>
+
+              <div id="ovLegend" class="ov-legend">
+                <div class="legend-item"><span class="gold">● Coin:</span> Buy Viper Skins</div>
+                <div class="legend-item"><span class="cyan">◎ Magnet:</span> Pulls nearby loot</div>
+                <div class="legend-item"><span class="emerald">✂ Trim:</span> Cuts tail +100 pts</div>
+                <div class="legend-item"><span class="magenta">⚡ Fever:</span> 3x pts &amp; smash walls</div>
+              </div>
+
+              <div id="ovSummary" class="ov-summary hidden">
+                <div class="summary-grid">
+                  <div>
+                    <div class="sum-label">SCORE</div>
+                    <div id="sumScore" class="sum-val">0</div>
+                  </div>
+                  <div>
+                    <div class="sum-label">COINS</div>
+                    <div id="sumCoins" class="sum-val gold">+0</div>
+                  </div>
+                  <div>
+                    <div class="sum-label">XP</div>
+                    <div id="sumXp" class="sum-val emerald">+0</div>
+                  </div>
+                </div>
+
+                <div id="initialsBox" class="initials-box hidden">
+                  <div class="initials-title">NEW TOP 5! ENTER INITIALS</div>
+                  <div class="initials-row">
+                    <input id="initialsInput" type="text" maxlength="3" value="ACE" autocomplete="off" autocorrect="off" autocapitalize="characters" aria-label="Arcade initials" class="initials-input" />
+                    <button id="saveInitialsBtn" type="button" class="save-btn">SAVE</button>
+                  </div>
+                </div>
+              </div>
+
+              <button id="playBtn" type="button" class="play-btn">PRESS START</button>
+              <p class="ov-hint">Swipe anywhere on screen • Hold DASH to turbo</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tactile Arcade Deck -->
+        <div class="card deck-card">
+          <div class="dpad" aria-label="Directional Pad">
+            <div></div>
+            <button type="button" data-dir="up" aria-label="Up" class="no-select dpad-btn">▲</button>
+            <div></div>
+            <button type="button" data-dir="left" aria-label="Left" class="no-select dpad-btn">◀</button>
+            <button type="button" data-dir="down" aria-label="Down" class="no-select dpad-btn">▼</button>
+            <button type="button" data-dir="right" aria-label="Right" class="no-select dpad-btn">▶</button>
+          </div>
+
+          <div class="deck-center">
+            <div id="stageNameLabel" class="stage-name">STAGE 1: OPEN GRID</div>
+            <button id="pauseBtn" type="button" class="pause-btn">PAUSE</button>
+          </div>
+
+          <button id="dashBtn" type="button" class="no-select dash-btn">
+            <span class="dash-main">DASH</span>
+            <span class="dash-sub">+50%</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: MISSIONS ==================== -->
+      <section id="tab-missions" class="panel-section hidden">
+        <div class="card panel-card">
+          <div class="panel-head">
+            <div>
+              <h2>Arcade Missions</h2>
+              <p class="muted">Complete challenges during runs to earn Coins &amp; XP.</p>
+            </div>
+            <span class="badge-chip">3 Active</span>
+          </div>
+          <div id="missionsList" class="stack-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: SKINS SHOP ==================== -->
+      <section id="tab-shop" class="panel-section hidden">
+        <div class="card panel-card">
+          <div class="panel-head">
+            <div>
+              <h2>Viper Skins &amp; Trails</h2>
+              <p class="muted">Unlock custom arcade styles using Coins earned in play.</p>
+            </div>
+            <span class="badge-chip gold">● <span id="shopCoins">0</span></span>
+          </div>
+          <div id="skinsGrid" class="skins-grid"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: SCORES & TROPHIES ==================== -->
+      <section id="tab-ranks" class="panel-section hidden">
+        <div class="card panel-card">
+          <div class="panel-head">
+            <h2>Cabinet High Scores</h2>
+            <span class="badge-chip">TOP 5</span>
+          </div>
+          <div id="leaderboardList" class="leaderboard"></div>
+        </div>
+
+        <div class="card panel-card">
+          <div class="panel-head">
+            <h2>Arcade Trophies</h2>
+            <span id="trophyCount" class="badge-chip">0 / 6</span>
+          </div>
+          <div id="trophiesGrid" class="trophies-grid"></div>
+        </div>
+
+        <div class="card panel-card privacy-note">
+          <h2>Offline &amp; Private</h2>
+          <p class="muted">
+            Snek Arcade DX runs 100% offline on your device. Scores, coins, and unlocked skins are stored locally—no account, tracking, or personal data is collected.
+          </p>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
